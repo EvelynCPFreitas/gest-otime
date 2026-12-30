@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Equipe</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons via CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-700">
+
+    <div class="min-h-screen flex flex-col md:flex-row">
+        <!-- Mobile Header -->
+        <header class="md:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                    <i class="fa-solid fa-users-gear"></i>
+                </div>
+                <span class="font-bold text-lg text-slate-900 tracking-tight">Gestão de Equipe</span>
+            </div>
+            <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+        </header>
+
+        <!-- Overlay para Mobile -->
+        <div id="sidebar-overlay" onclick="toggleMobileMenu()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden md:hidden transition-opacity"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 transform -translate-x-full md:translate-x-0 md:sticky md:top-0 md:h-screen transition-transform duration-200 ease-in-out flex flex-col justify-between shadow-lg md:shadow-none">
+            <div>
+                <!-- Logo Desktop -->
+                <div class="hidden md:flex items-center gap-3 px-6 py-5 border-b border-slate-100">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                        <i class="fa-solid fa-users-gear text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base text-slate-900 leading-tight">Gestão de Equipe</h1>
+                        <p class="text-xs text-slate-500">Painel do Líder</p>
+                    </div>
+                </div>
+
+                <!-- Navegação -->
+                <nav class="p-4 space-y-1.5" id="sidebar-nav">
+                    <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors bg-indigo-50 text-indigo-700">
+                        <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button data-tab="colaboradores" onclick="switchTab('colaboradores')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+                        <i class="fa-solid fa-users w-5 text-center"></i>
+                        <span>Colaboradores</span>
+                    </button>
+                    <button data-tab="oneonone" onclick="switchTab('oneonone')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+                        <i class="fa-solid fa-comments w-5 text-center"></i>
+                        <span>Feedbacks 1:1</span>
+                    </button>
+                    <button data-tab="ferias" onclick="switchTab('ferias')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+                        <i class="fa-solid fa-umbrella-beach w-5 text-center"></i>
+                        <span>Férias e Folgas</span>
+                    </button>
+                    <button data-tab="lembretes" onclick="switchTab('lembretes')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+                        <i class="fa-solid fa-note-sticky w-5 text-center"></i>
+                        <span>Anotações e Lembretes</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Rodapé da Sidebar -->
+            <div class="p-4 border-t border-slate-100 space-y-2">
+                <button onclick="confirmResetData()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>Resetar / Limpar dados</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Conteúdo Principal -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+            
+            <!-- ABA 1: DASHBOARD -->
+            <section id="tab-dashboard" class="tab-content space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Visão Geral</h2>
+                        <p class="text-sm text-slate-500 mt-0.5" id="current-date-display">Acompanhe o resumo da sua equipe hoje.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openCollaboratorModal()" class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl shadow-sm transition-colors">
+                            <i class="fa-solid fa-plus"></i> Novo Colaborador
+                        </button>
+                        <button onclick="openOneOnOneModal()" class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium rounded-xl shadow-sm transition-colors">
+                            <i class="fa-regular fa-calendar-plus text-indigo-600"></i> Agendar 1:1
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cards de Resumo -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="dashboard-stats">
+                    <!-- Preenchido via JS -->
+                </div>
+
+                <!-- Seção de Alertas Rápidos -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Próximos 1:1 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-semibold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-comments text-indigo-600"></i> Próximos 1:1 Agendados
+                            </h3>
+                            <button onclick="switchTab('oneonone')" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Ver todos</button>
+                        </div>
+                        <div id="dashboard-next-1on1" class="p-5 space-y-3 flex-1">
+                            <!-- Preenchido via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Aniversariantes e Lembretes do Mês -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-semibold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-cake-candles text-pink-500"></i> Aniversários e Alertas
+                            </h3>
+                            <button onclick="switchTab('lembretes')" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Ver todos</button>
+                        </div>
+                        <div id="dashboard-birthdays-alerts" class="p-5 space-y-3 flex-1">
+                            <!-- Preenchido via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Férias e Folgas Ativas / Próximas -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <h3 class="font-semibold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-umbrella-beach text-amber-500"></i> Férias e Folgas (Ativas e Próximas)
+                        </h3>
+                        <button onclick="switchTab('ferias')" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Gerenciar</button>
+                    </div>
+                    <div id="dashboard-vacations" class="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Preenchido via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA 2: COLABORADORES -->
+            <section id="tab-colaboradores" class="tab-content hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Colaboradores</h2>
+                        <p class="text-sm text-slate-500 mt-0.5">Gerencie os membros da sua equipe.</p>
+                    </div>
+                    <button onclick="openCollaboratorModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl shadow-sm transition-colors">
+                        <i class="fa-solid fa-user-plus"></i> Adicionar Colaborador
+                    </button>
+                </div>
+
+                <!-- Busca e Filtro -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="search-collab" oninput="renderCollaborators()" placeholder="Buscar por nome ou cargo..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                    </div>
+                    <select id="filter-collab-status" onchange="renderCollaborators()" class="px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                        <option value="Todos">Todos os status</option>
+                        <option value="Ativo">Ativo</option>
+                        <option value="Férias">Férias</option>
+                        <option value="Folga">Folga</option>
+                    </select>
+                </div>
+
+                <!-- Grid de Colaboradores -->
+                <div id="collaborators-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Preenchido via JS -->
+                </div>
+            </section>
+
+            <!-- ABA 3: FEEDBACKS 1:1 -->
+            <section id="tab-oneonone" class="tab-content hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Feedbacks One-on-One (1:1)</h2>
+                        <p class="text-sm text-slate-500 mt-0.5">Agende reuniões e registre pautas e anotações.</p>
+                    </div>
+                    <button onclick="openOneOnOneModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl shadow-sm transition-colors">
+                        <i class="fa-solid fa-calendar-plus"></i> Novo 1:1
+                    </button>
+                </div>
+
+                <!-- Filtros -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
+                    <select id="filter-1on1-collab" onchange="renderOneOnOnes()" class="flex-1 px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                        <option value="Todos">Todos os colaboradores</option>
+                    </select>
+                    <select id="filter-1on1-status" onchange="renderOneOnOnes()" class="px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                        <option value="Todos">Todos os status</option>
+                        <option value="Agendado">Agendado</option>
+                        <option value="Concluído">Concluído</option>
+                    </select>
+                </div>
+
+                <!-- Lista de 1:1 -->
+                <div id="oneonone-list" class="space-y-4">
+                    <!-- Preenchido via JS -->
+                </div>
+            </section>
+
+            <!-- ABA 4: FÉRIAS E FOLGAS -->
+            <section id="tab-ferias" class="tab-content hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Férias e Folgas</h2>
+                        <p class="text-sm text-slate-500 mt-0.5">Controle de ausências, férias e licenças da equipe.</p>
+                    </div>
+                    <button onclick="openVacationModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl shadow-sm transition-colors">
+                        <i class="fa-solid fa-plus"></i> Registrar Período
+                    </button>
+                </div>
+
+                <!-- Tabela / Lista -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500 font-semibold">
+                                    <th class="px-5 py-3.5">Colaborador</th>
+                                    <th class="px-5 py-3.5">Tipo</th>
+                                    <th class="px-5 py-3.5">Período</th>
+                                    <th class="px-5 py-3.5">Status</th>
+                                    <th class="px-5 py-3.5">Observações</th>
+                                    <th class="px-5 py-3.5 text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vacations-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- Preenchido via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA 5: ANOTAÇÕES E LEMBRETES -->
+            <section id="tab-lembretes" class="tab-content hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Anotações e Lembretes</h2>
+                        <p class="text-sm text-slate-500 mt-0.5">Lembretes manuais e aniversários automáticos da equipe.</p>
+                    </div>
+                    <button onclick="openReminderModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl shadow-sm transition-colors">
+                        <i class="fa-solid fa-plus"></i> Novo Lembrete
+                    </button>
+                </div>
+
+                <!-- Filtros de Categoria -->
+                <div class="flex flex-wrap gap-2" id="reminder-filters">
+                    <button onclick="setReminderFilter('Todos')" data-cat="Todos" class="rem-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-indigo-600 text-white transition-colors">Todos</button>
+                    <button onclick="setReminderFilter('Aniversário')" data-cat="Aniversário" class="rem-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">🎂 Aniversários</button>
+                    <button onclick="setReminderFilter('Lembrete')" data-cat="Lembrete" class="rem-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">⏰ Lembretes</button>
+                    <button onclick="setReminderFilter('Anotação Geral')" data-cat="Anotação Geral" class="rem-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">📝 Anotação Geral</button>
+                    <button onclick="setReminderFilter('Importante')" data-cat="Importante" class="rem-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">⭐ Importante</button>
+                </div>
+
+                <!-- Grid de Lembretes -->
+                <div id="reminders-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Preenchido via JS -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAIS                                     -->
+    <!-- ========================================== -->
+
+    <!-- Modal Colaborador -->
+    <div id="modal-collaborator" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="modal-collab-title" class="text-lg font-bold text-slate-900">Novo Colaborador</h3>
+                <button onclick="closeModal('modal-collaborator')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-collaborator" onsubmit="saveCollaborator(event)" class="p-6 space-y-4">
+                <input type="hidden" id="collab-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nome Completo *</label>
+                    <input type="text" id="collab-name" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Cargo *</label>
+                    <input type="text" id="collab-role" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Data de Nascimento *</label>
+                        <input type="date" id="collab-birthday" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                        <select id="collab-status" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                            <option value="Ativo">Ativo</option>
+                            <option value="Férias">Férias</option>
+                            <option value="Folga">Folga</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail (opcional)</label>
+                    <input type="email" id="collab-email" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-collaborator')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition-colors">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 1:1 -->
+    <div id="modal-oneonone" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="modal-1on1-title" class="text-lg font-bold text-slate-900">Agendar / Registrar 1:1</h3>
+                <button onclick="closeModal('modal-oneonone')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-oneonone" onsubmit="saveOneOnOne(event)" class="p-6 space-y-4">
+                <input type="hidden" id="oneonone-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Colaborador *</label>
+                    <select id="oneonone-collab" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"></select>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Data *</label>
+                        <input type="date" id="oneonone-date" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Hora *</label>
+                        <input type="time" id="oneonone-time" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                        <select id="oneonone-status" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                            <option value="Agendado">Agendado</option>
+                            <option value="Concluído">Concluído</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Pauta / Tópicos *</label>
+                    <input type="text" id="oneonone-topic" required placeholder="Ex: Feedback trimestral, metas, PDI..." class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Anotações do Feedback</label>
+                    <textarea id="oneonone-notes" rows="4" placeholder="Registre os pontos discutidos e próximos passos..." class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 resize-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-oneonone')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition-colors">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Férias / Folgas -->
+    <div id="modal-vacation" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-900">Registrar Férias / Folga</h3>
+                <button onclick="closeModal('modal-vacation')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-vacation" onsubmit="saveVacation(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Colaborador *</label>
+                    <select id="vac-collab" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo *</label>
+                    <select id="vac-type" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                        <option value="Férias">Férias</option>
+                        <option value="Folga">Folga</option>
+                        <option value="Atestado/Licença">Atestado / Licença</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Data de Início *</label>
+                        <input type="date" id="vac-start" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Data de Término *</label>
+                        <input type="date" id="vac-end" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Observações</label>
+                    <textarea id="vac-notes" rows="2" placeholder="Ex: Cobertura pelo João durante o período." class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 resize-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-vacation')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition-colors">Registrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Lembrete -->
+    <div id="modal-reminder" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-900">Novo Lembrete / Anotação</h3>
+                <button onclick="closeModal('modal-reminder')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-reminder" onsubmit="saveReminder(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Título *</label>
+                    <input type="text" id="rem-title" required placeholder="Ex: Enviar pesquisa de clima" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Categoria</label>
+                        <select id="rem-category" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                            <option value="Lembrete">Lembrete</option>
+                            <option value="Anotação Geral">Anotação Geral</option>
+                            <option value="Importante">Importante</option>
+                            <option value="Aniversário">Aniversário</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Data *</label>
+                        <input type="date" id="rem-date" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Vincular a colaborador (opcional)</label>
+                    <select id="rem-collab" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                        <option value="">Nenhum (Geral)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Descrição</label>
+                    <textarea id="rem-desc" rows="3" placeholder="Detalhes da anotação..." class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 resize-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-reminder')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition-colors">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação Customizado (substitui confirm/alert) -->
+    <div id="modal-confirm" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 space-y-4">
+            <div class="flex items-center gap-3 text-rose-600">
+                <div class="w-10 h-10 rounded-full bg-rose-50 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <h3 id="confirm-title" class="text-base font-bold text-slate-900">Confirmar ação</h3>
+            </div>
+            <p id="confirm-message" class="text-sm text-slate-600">Tem certeza que deseja continuar?</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('modal-confirm')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
+                <button id="confirm-action-btn" class="px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition-colors">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de Notificação -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[70] hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg transition-all">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-message">Salvo com sucesso!</span>
+    </div>
+
+    <!-- SCRIPT PRINCIPAL -->
+    <script>
+        const STORAGE_KEY = 'gestao_equipe_data_v1';
+        let appData = {
+            collaborators: [],
+            oneOnOnes: [],
+            vacations: [],
+            reminders: []
+        };
+        let currentReminderFilter = 'Todos';
+
+        // ==========================================
+        // DADOS DE EXEMPLO (MOCK DATA)
+        // ==========================================
+        function getMockData() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const addDays = (days) => {
+                const d = new Date(today);
+                d.setDate(d.getDate() + days);
+                return d.toISOString().split('T')[0];
+            };
+
+            return {
+                collaborators: [
+                    { id: 'c1', name: 'Ana Beatriz Silva', role: 'Desenvolvedora Front-end Sênior', birthday: `1994-${month}-18`, email: 'ana.silva@empresa.com', status: 'Ativo' },
+                    { id: 'c2', name: 'Lucas Mendes', role: 'Product Designer', birthday: `1992-${month}-25`, email: 'lucas.mendes@empresa.com', status: 'Férias' },
+                    { id: 'c3', name: 'Mariana Costa', role: 'Analista de QA', birthday: '1996-05-12', email: 'mariana.costa@empresa.com', status: 'Ativo' },
+                    { id: 'c4', name: 'Rafael Oliveira', role: 'Desenvolvedor Back-end', birthday: '1991-09-03', email: 'rafael.oliveira@empresa.com', status: 'Ativo' }
+                ],
+                oneOnOnes: [
+                    { id: 'o1', collabId: 'c1', date: addDays(2), time: '14:00', topic: 'PDI e liderança técnica do projeto Alpha', notes: 'Discutir interesse em mentorar novos devs.', status: 'Agendado' },
+                    { id: 'o2', collabId: 'c3', date: addDays(5), time: '10:30', topic: 'Feedback trimestral e automação de testes', notes: '', status: 'Agendado' },
+                    { id: 'o3', collabId: 'c4', date: addDays(-7), time: '16:00', topic: 'Alinhamento de entregas e carga de trabalho', notes: 'Ótima evolução na API de pagamentos. Combinado reduzir reuniões às quartas.', status: 'Concluído' }
+                ],
+                vacations: [
+                    { id: 'v1', collabId: 'c2', type: 'Férias', startDate: addDays(-3), endDate: addDays(12), notes: 'Passou handoff do design system para a Ana.' },
+                    { id: 'v2', collabId: 'c4', type: 'Folga', startDate: addDays(10), endDate: addDays(11), notes: 'Folga compensatória de plantão.' }
+                ],
+                reminders: [
+                    { id: 'r1', title: 'Enviar pesquisa de clima do Q1', category: 'Importante', date: addDays(3), collabId: '', desc: 'Disparar formulário anônimo no canal da equipe.', done: false },
+                    { id: 'r2', title: 'Revisar orçamento de cursos', category: 'Lembrete', date: addDays(7), collabId: 'c1', desc: 'Aprovar inscrição da Ana no evento de React.', done: false },
+                    { id: 'r3', title: 'Anotação sobre retrospectiva', category: 'Anotação Geral', date: addDays(-2), collabId: '', desc: 'Equipe elogiou a nova dinâmica de refinamento.', done: true }
+                ]
+            };
+        }
+
+        // ==========================================
+        // ARMAZENAMENTO (localStorage)
+        // ==========================================
+        function loadData() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                try {
+                    appData = JSON.parse(raw);
+                } catch (e) {
+                    appData = getMockData();
+                    saveData();
+                }
+            } else {
+                appData = getMockData();
+                saveData();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        }
+
+        function confirmResetData() {
+            openConfirmModal(
+                'Resetar dados do sistema?',
+                'Isso apagará suas alterações atuais e restaurará os dados de exemplo iniciais.',
+                () => {
+                    localStorage.removeItem(STORAGE_KEY);
+                    loadData();
+                    renderAll();
+                    showToast('Dados restaurados para o padrão!', 'fa-rotate-left text-indigo-400');
+                }
+            );
+        }
+
+        // ==========================================
+        // UTILITÁRIOS
+        // ==========================================
+        function uid() {
+            return Date.now().toString(36) + Math.random().toString(36).substring(2, 6);
+        }
+
+        function formatDateBR(dateStr) {
+            if (!dateStr) return '-';
+            const [y, m, d] = dateStr.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function getCollabName(id) {
+            const c = appData.collaborators.find(x => x.id === id);
+            return c ? c.name : 'Colaborador removido';
+        }
+
+        function getInitials(name) {
+            return name.split(' ').filter(Boolean).slice(0, 2).map(n => n[0].toUpperCase()).join('');
+        }
+
+        function showToast(message, iconClass = 'fa-circle-check text-emerald-400') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            document.getElementById('toast-icon').className = `fa-solid ${iconClass}`;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+
+        function getVacationStatus(startDate, endDate) {
+            const today = new Date().toISOString().split('T')[0];
+            if (today < startDate) return { label: 'Agendada', cls: 'bg-blue-50 text-blue-700 border-blue-200' };
+            if (today >= startDate && today <= endDate) return { label: 'Em andamento', cls: 'bg-amber-50 text-amber-700 border-amber-200' };
+            return { label: 'Concluída', cls: 'bg-slate-100 text-slate-600 border-slate-200' };
+        }
+
+        // ==========================================
+        // NAVEGAÇÃO E MODAIS
+        // ==========================================
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            const isHidden = sidebar.classList.contains('-translate-x-full');
+            if (isHidden) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors bg-indigo-50 text-indigo-700';
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900';
+                }
+            });
+
+            // Fecha sidebar no mobile
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 768) {
+                toggleMobileMenu();
+            }
+
+            renderAll();
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            const btn = document.getElementById('confirm-action-btn');
+            btn.onclick = () => {
+                onConfirm();
+                closeModal('modal-confirm');
+            };
+            openModal('modal-confirm');
+        }
+
+        function populateCollabSelects() {
+            const selects = ['oneonone-collab', 'vac-collab', 'rem-collab', 'filter-1on1-collab'];
+            selects.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const current = el.value;
+                let html = '';
+                if (id === 'rem-collab') html = '<option value="">Nenhum (Geral)</option>';
+                if (id === 'filter-1on1-collab') html = '<option value="Todos">Todos os colaboradores</option>';
+                appData.collaborators.forEach(c => {
+                    html += `<option value="${c.id}">${c.name}</option>`;
+                });
+                el.innerHTML = html;
+                if (current) el.value = current;
+            });
+        }
+
+        // ==========================================
+        // RENDERIZAÇÃO GERAL
+        // ==========================================
+        function renderAll() {
+            populateCollabSelects();
+            renderDashboard();
+            renderCollaborators();
+            renderOneOnOnes();
+            renderVacations();
+            renderReminders();
+        }
+
+        // 1. DASHBOARD
+        function renderDashboard() {
+            const today = new Date();
+            const currentMonth = today.getMonth() + 1;
+            const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+            document.getElementById('current-date-display').textContent = today.toLocaleDateString('pt-BR', options);
+
+            const totalCollabs = appData.collaborators.length;
+            const upcoming1on1s = appData.oneOnOnes.filter(o => o.status === 'Agendado').sort((a, b) => a.date.localeCompare(b.date));
+            const activeOrUpcomingVacs = appData.vacations.filter(v => getVacationStatus(v.startDate, v.endDate).label !== 'Concluída');
+            const monthBirthdays = appData.collaborators.filter(c => c.birthday && parseInt(c.birthday.split('-')[1], 10) === currentMonth);
+
+            document.getElementById('dashboard-stats').innerHTML = `
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Colaboradores</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-0.5">${totalCollabs}</p>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">1:1 Agendados</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-0.5">${upcoming1on1s.length}</p>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-umbrella-beach"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Férias / Folgas</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-0.5">${activeOrUpcomingVacs.length}</p>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-cake-candles"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Aniversários (Mês)</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-0.5">${monthBirthdays.length}</p>
+                    </div>
+                </div>
+            `;
+
+            // Próximos 1:1
+            const next1on1El = document.getElementById('dashboard-next-1on1');
+            if (upcoming1on1s.length === 0) {
+                next1on1El.innerHTML = `<p class="text-sm text-slate-500 text-center py-6">Nenhum 1:1 agendado no momento.</p>`;
+            } else {
+                next1on1El.innerHTML = upcoming1on1s.slice(0, 4).map(o => `
+                    <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                        <div class="flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">
+                                ${getInitials(getCollabName(o.collabId))}
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-900">${getCollabName(o.collabId)}</p>
+                                <p class="text-xs text-slate-500 line-clamp-1">${o.topic}</p>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="inline-block text-xs font-medium text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">${formatDateBR(o.date)}</span>
+                            <p class="text-[11px] text-slate-400 mt-0.5">${o.time}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Aniversários e alertas
+            const alertsEl = document.getElementById('dashboard-birthdays-alerts');
+            const pendingReminders = appData.reminders.filter(r => !r.done).slice(0, 2);
+            let alertsHtml = '';
+
+            monthBirthdays.forEach(c => {
+                const [, m, d] = c.birthday.split('-');
+                alertsHtml += `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-pink-50/70 border border-pink-100">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-cake-candles"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-900">Aniversário: ${c.name}</p>
+                                <p class="text-xs text-pink-700">Dia ${d}/${m}</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-white text-pink-600 border border-pink-200">Este mês</span>
+                    </div>
+                `;
+            });
+
+            pendingReminders.forEach(r => {
+                alertsHtml += `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-bell"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-900">${r.title}</p>
+                                <p class="text-xs text-slate-500">${r.category} • ${formatDateBR(r.date)}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            alertsEl.innerHTML = alertsHtml || `<p class="text-sm text-slate-500 text-center py-6">Nenhum aniversário este mês ou alerta pendente.</p>`;
+
+            // Férias e folgas no dashboard
+            const vacEl = document.getElementById('dashboard-vacations');
+            if (activeOrUpcomingVacs.length === 0) {
+                vacEl.innerHTML = `<p class="text-sm text-slate-500 col-span-full text-center py-4">Nenhuma férias ou folga ativa ou próxima.</p>`;
+            } else {
+                vacEl.innerHTML = activeOrUpcomingVacs.slice(0, 3).map(v => {
+                    const st = getVacationStatus(v.startDate, v.endDate);
+                    return `
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-semibold text-slate-900">${getCollabName(v.collabId)}</span>
+                                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full border ${st.cls}">${st.label}</span>
+                            </div>
+                            <p class="text-xs text-slate-600"><i class="fa-regular fa-calendar mr-1 text-slate-400"></i> ${formatDateBR(v.startDate)} até ${formatDateBR(v.endDate)}</p>
+                            <p class="text-xs font-medium text-indigo-600">${v.type}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // 2. COLABORADORES
+        function renderCollaborators() {
+            const search = document.getElementById('search-collab').value.toLowerCase();
+            const statusFilter = document.getElementById('filter-collab-status').value;
+
+            const filtered = appData.collaborators.filter(c => {
+                const matchText = c.name.toLowerCase().includes(search) || c.role.toLowerCase().includes(search);
+                const matchStatus = statusFilter === 'Todos' || c.status === statusFilter;
+                return matchText && matchStatus;
+            });
+
+            const grid = document.getElementById('collaborators-grid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">Nenhum colaborador encontrado.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(c => {
+                const badgeCls = c.status === 'Ativo' ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : c.status === 'Férias' ? 'bg-amber-50 text-amber-700 border-amber-200'
+                    : 'bg-blue-50 text-blue-700 border-blue-200';
+                const [, m, d] = c.birthday ? c.birthday.split('-') : ['', '--', '--'];
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between gap-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center shrink-0">
+                                    ${getInitials(c.name)}
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-900 leading-snug">${c.name}</h4>
+                                    <p class="text-xs text-slate-500">${c.role}</p>
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full border shrink-0 ${badgeCls}">${c.status}</span>
+                        </div>
+                        <div class="space-y-1.5 text-xs text-slate-600 pt-2 border-t border-slate-100">
+                            <p><i class="fa-solid fa-cake-candles w-4 text-pink-500"></i> Aniversário: ${d}/${m}</p>
+                            <p><i class="fa-regular fa-envelope w-4 text-slate-400"></i> ${c.email || 'Não informado'}</p>
+                        </div>
+                        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                            <button onclick="openCollaboratorModal('${c.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-indigo-600 hover:bg-indigo-50 transition-colors">
+                                <i class="fa-solid fa-pen mr-1"></i> Editar
+                            </button>
+                            <button onclick="deleteCollaborator('${c.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors">
+                                <i class="fa-solid fa-trash mr-1"></i> Remover
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openCollaboratorModal(id = null) {
+            document.getElementById('form-collaborator').reset();
+            document.getElementById('collab-id').value = id || '';
+            if (id) {
+                const c = appData.collaborators.find(x => x.id === id);
+                if (c) {
+                    document.getElementById('modal-collab-title').textContent = 'Editar Colaborador';
+                    document.getElementById('collab-name').value = c.name;
+                    document.getElementById('collab-role').value = c.role;
+                    document.getElementById('collab-birthday').value = c.birthday;
+                    document.getElementById('collab-status').value = c.status;
+                    document.getElementById('collab-email').value = c.email || '';
+                }
+            } else {
+                document.getElementById('modal-collab-title').textContent = 'Novo Colaborador';
+            }
+            openModal('modal-collaborator');
+        }
+
+        function saveCollaborator(e) {
+            e.preventDefault();
+            const id = document.getElementById('collab-id').value;
+            const payload = {
+                id: id || uid(),
+                name: document.getElementById('collab-name').value.trim(),
+                role: document.getElementById('collab-role').value.trim(),
+                birthday: document.getElementById('collab-birthday').value,
+                status: document.getElementById('collab-status').value,
+                email: document.getElementById('collab-email').value.trim()
+            };
+
+            if (id) {
+                const idx = appData.collaborators.findIndex(c => c.id === id);
+                if (idx !== -1) appData.collaborators[idx] = payload;
+                showToast('Colaborador atualizado!');
+            } else {
+                appData.collaborators.push(payload);
+                showToast('Colaborador adicionado!');
+            }
+            saveData();
+            closeModal('modal-collaborator');
+            renderAll();
+        }
+
+        function deleteCollaborator(id) {
+            const name = getCollabName(id);
+            openConfirmModal(
+                'Remover colaborador?',
+                `Deseja realmente remover "${name}" da equipe?`,
+                () => {
+                    appData.collaborators = appData.collaborators.filter(c => c.id !== id);
+                    saveData();
+                    renderAll();
+                    showToast('Colaborador removido.');
+                }
+            );
+        }
+
+        // 3. FEEDBACKS 1:1
+        function renderOneOnOnes() {
+            const collabFilter = document.getElementById('filter-1on1-collab').value;
+            const statusFilter = document.getElementById('filter-1on1-status').value;
+
+            const filtered = appData.oneOnOnes
+                .filter(o => (collabFilter === 'Todos' || o.collabId === collabFilter) && (statusFilter === 'Todos' || o.status === statusFilter))
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            const list = document.getElementById('oneonone-list');
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">Nenhum 1:1 encontrado com os filtros selecionados.</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(o => {
+                const isDone = o.status === 'Concluído';
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col gap-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full ${isDone ? 'bg-slate-100 text-slate-500' : 'bg-indigo-100 text-indigo-700'} font-bold text-sm flex items-center justify-center shrink-0">
+                                    ${getInitials(getCollabName(o.collabId))}
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-900">${getCollabName(o.collabId)}</h4>
+                                    <p class="text-xs text-slate-500"><i class="fa-regular fa-calendar mr-1"></i> ${formatDateBR(o.date)} às ${o.time}</p>
+                                </div>
+                            </div>
+                            <span class="self-start sm:self-center text-xs font-medium px-2.5 py-1 rounded-full border ${isDone ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200'}">
+                                ${o.status}
+                            </span>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100 space-y-1.5">
+                            <p class="text-sm font-semibold text-slate-800">Pauta: ${o.topic}</p>
+                            ${o.notes ? `<p class="text-xs text-slate-600 whitespace-pre-line">${o.notes}</p>` : `<p class="text-xs text-slate-400 italic">Sem anotações registradas ainda.</p>`}
+                        </div>
+                        <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                            ${!isDone ? `
+                                <button onclick="markOneOnOneDone('${o.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors">
+                                    <i class="fa-solid fa-check mr-1"></i> Marcar como Concluído
+                                </button>
+                            ` : ''}
+                            <button onclick="openOneOnOneModal('${o.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-indigo-600 hover:bg-indigo-50 transition-colors">
+                                <i class="fa-solid fa-pen mr-1"></i> Editar
+                            </button>
+                            <button onclick="deleteOneOnOne('${o.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors">
+                                <i class="fa-solid fa-trash mr-1"></i> Excluir
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openOneOnOneModal(id = null) {
+            if (appData.collaborators.length === 0) {
+                showToast('Cadastre um colaborador primeiro!', 'fa-circle-exclamation text-amber-400');
+                return;
+            }
+            populateCollabSelects();
+            document.getElementById('form-oneonone').reset();
+            document.getElementById('oneonone-id').value = id || '';
+            if (id) {
+                const o = appData.oneOnOnes.find(x => x.id === id);
+                if (o) {
+                    document.getElementById('modal-1on1-title').textContent = 'Editar 1:1';
+                    document.getElementById('oneonone-collab').value = o.collabId;
+                    document.getElementById('oneonone-date').value = o.date;
+                    document.getElementById('oneonone-time').value = o.time;
+                    document.getElementById('oneonone-status').value = o.status;
+                    document.getElementById('oneonone-topic').value = o.topic;
+                    document.getElementById('oneonone-notes').value = o.notes || '';
+                }
+            } else {
+                document.getElementById('modal-1on1-title').textContent = 'Agendar / Registrar 1:1';
+                document.getElementById('oneonone-date').value = new Date().toISOString().split('T')[0];
+                document.getElementById('oneonone-time').value = '14:00';
+            }
+            openModal('modal-oneonone');
+        }
+
+        function saveOneOnOne(e) {
+            e.preventDefault();
+            const id = document.getElementById('oneonone-id').value;
+            const payload = {
+                id: id || uid(),
+                collabId: document.getElementById('oneonone-collab').value,
+                date: document.getElementById('oneonone-date').value,
+                time: document.getElementById('oneonone-time').value,
+                status: document.getElementById('oneonone-status').value,
+                topic: document.getElementById('oneonone-topic').value.trim(),
+                notes: document.getElementById('oneonone-notes').value.trim()
+            };
+
+            if (id) {
+                const idx = appData.oneOnOnes.findIndex(x => x.id === id);
+                if (idx !== -1) appData.oneOnOnes[idx] = payload;
+                showToast('1:1 atualizado!');
+            } else {
+                appData.oneOnOnes.push(payload);
+                showToast('1:1 agendado!');
+            }
+            saveData();
+            closeModal('modal-oneonone');
+            renderAll();
+        }
+
+        function markOneOnOneDone(id) {
+            const o = appData.oneOnOnes.find(x => x.id === id);
+            if (o) {
+                o.status = 'Concluído';
+                saveData();
+                renderAll();
+                showToast('1:1 marcado como concluído!');
+            }
+        }
+
+        function deleteOneOnOne(id) {
+            openConfirmModal('Excluir registro de 1:1?', 'Esta ação não pode ser desfeita.', () => {
+                appData.oneOnOnes = appData.oneOnOnes.filter(x => x.id !== id);
+                saveData();
+                renderAll();
+                showToast('1:1 excluído.');
+            });
+        }
+
+        // 4. FÉRIAS E FOLGAS
+        function renderVacations() {
+            const tbody = document.getElementById('vacations-table-body');
+            const sorted = [...appData.vacations].sort((a, b) => a.startDate.localeCompare(b.startDate));
+            if (sorted.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-slate-500">Nenhum registro de férias ou folga.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = sorted.map(v => {
+                const st = getVacationStatus(v.startDate, v.endDate);
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-5 py-3.5 font-semibold text-slate-900 whitespace-nowrap">${getCollabName(v.collabId)}</td>
+                        <td class="px-5 py-3.5 text-slate-600 whitespace-nowrap">${v.type}</td>
+                        <td class="px-5 py-3.5 text-slate-600 whitespace-nowrap">${formatDateBR(v.startDate)} — ${formatDateBR(v.endDate)}</td>
+                        <td class="px-5 py-3.5 whitespace-nowrap">
+                            <span class="text-xs font-medium px-2.5 py-0.5 rounded-full border ${st.cls}">${st.label}</span>
+                        </td>
+                        <td class="px-5 py-3.5 text-slate-500 text-xs max-w-xs truncate">${v.notes || '-'}</td>
+                        <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                            <button onclick="deleteVacation('${v.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Remover">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openVacationModal() {
+            if (appData.collaborators.length === 0) {
+                showToast('Cadastre um colaborador primeiro!', 'fa-circle-exclamation text-amber-400');
+                return;
+            }
+            populateCollabSelects();
+            document.getElementById('form-vacation').reset();
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('vac-start').value = today;
+            document.getElementById('vac-end').value = today;
+            openModal('modal-vacation');
+        }
+
+        function saveVacation(e) {
+            e.preventDefault();
+            const start = document.getElementById('vac-start').value;
+            const end = document.getElementById('vac-end').value;
+            if (end < start) {
+                showToast('A data de término não pode ser anterior ao início.', 'fa-circle-exclamation text-rose-400');
+                return;
+            }
+            appData.vacations.push({
+                id: uid(),
+                collabId: document.getElementById('vac-collab').value,
+                type: document.getElementById('vac-type').value,
+                startDate: start,
+                endDate: end,
+                notes: document.getElementById('vac-notes').value.trim()
+            });
+            saveData();
+            closeModal('modal-vacation');
+            renderAll();
+            showToast('Período registrado!');
+        }
+
+        function deleteVacation(id) {
+            openConfirmModal('Remover registro?', 'Deseja excluir este período de férias/folga?', () => {
+                appData.vacations = appData.vacations.filter(v => v.id !== id);
+                saveData();
+                renderAll();
+                showToast('Registro removido.');
+            });
+        }
+
+        // 5. ANOTAÇÕES E LEMBRETES (+ Aniversários automáticos)
+        function setReminderFilter(cat) {
+            currentReminderFilter = cat;
+            document.querySelectorAll('.rem-filter-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'rem-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-indigo-600 text-white transition-colors';
+                } else {
+                    btn.className = 'rem-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors';
+                }
+            });
+            renderReminders();
+        }
+
+        function renderReminders() {
+            const year = new Date().getFullYear();
+            // Gera lembretes virtuais de aniversário a partir dos colaboradores
+            const autoBirthdays = appData.collaborators
+                .filter(c => c.birthday)
+                .map(c => {
+                    const [, m, d] = c.birthday.split('-');
+                    return {
+                        id: `bday-${c.id}`,
+                        title: `Aniversário de ${c.name}`,
+                        category: 'Aniversário',
+                        date: `${year}-${m}-${d}`,
+                        collabId: c.id,
+                        desc: `Aniversário cadastrado na ficha do colaborador (${c.role}).`,
+                        done: false,
+                        isAuto: true
+                    };
+                });
+
+            const allItems = [...autoBirthdays, ...appData.reminders]
+                .filter(item => currentReminderFilter === 'Todos' || item.category === currentReminderFilter)
+                .sort((a, b) => a.date.localeCompare(b.date));
+
+            const grid = document.getElementById('reminders-grid');
+            if (allItems.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">Nenhum lembrete ou anotação nesta categoria.</div>`;
+                return;
+            }
+
+            grid.innerHTML = allItems.map(item => {
+                const catCls = item.category === 'Aniversário' ? 'bg-pink-50 text-pink-700 border-pink-200'
+                    : item.category === 'Importante' ? 'bg-rose-50 text-rose-700 border-rose-200'
+                    : item.category === 'Lembrete' ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                    : 'bg-slate-100 text-slate-700 border-slate-200';
+
+                return `
+                    <div class="bg-white rounded-2xl border ${item.done ? 'border-slate-100 opacity-70' : 'border-slate-200'} p-5 shadow-sm flex flex-col justify-between gap-3">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${catCls}">${item.category}</span>
+                                <span class="text-xs text-slate-400 font-medium">${formatDateBR(item.date)}</span>
+                            </div>
+                            <h4 class="font-bold text-slate-900 ${item.done ? 'line-through text-slate-500' : ''}">${item.title}</h4>
+                            ${item.desc ? `<p class="text-xs text-slate-600">${item.desc}</p>` : ''}
+                            ${item.collabId && !item.isAuto ? `<p class="text-[11px] text-indigo-600 font-medium"><i class="fa-regular fa-user mr-1"></i> ${getCollabName(item.collabId)}</p>` : ''}
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                            ${item.isAuto ? `
+                                <span class="text-[11px] text-pink-600 font-medium"><i class="fa-solid fa-cake-candles mr-1"></i> Automático</span>
+                            ` : `
+                                <button onclick="toggleReminderDone('${item.id}')" class="text-xs font-medium ${item.done ? 'text-slate-500' : 'text-emerald-600 hover:text-emerald-700'} transition-colors">
+                                    <i class="fa-solid ${item.done ? 'fa-rotate-left' : 'fa-check'} mr-1"></i> ${item.done ? 'Reabrir' : 'Concluir'}
+                                </button>
+                                <button onclick="deleteReminder('${item.id}')" class="text-xs font-medium text-rose-500 hover:text-rose-700 transition-colors">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openReminderModal() {
+            populateCollabSelects();
+            document.getElementById('form-reminder').reset();
+            document.getElementById('rem-date').value = new Date().toISOString().split('T')[0];
+            openModal('modal-reminder');
+        }
+
+        function saveReminder(e) {
+            e.preventDefault();
+            appData.reminders.push({
+                id: uid(),
+                title: document.getElementById('rem-title').value.trim(),
+                category: document.getElementById('rem-category').value,
+                date: document.getElementById('rem-date').value,
+                collabId: document.getElementById('rem-collab').value,
+                desc: document.getElementById('rem-desc').value.trim(),
+                done: false
+            });
+            saveData();
+            closeModal('modal-reminder');
+            renderAll();
+            showToast('Lembrete adicionado!');
+        }
+
+        function toggleReminderDone(id) {
+            const r = appData.reminders.find(x => x.id === id);
+            if (r) {
+                r.done = !r.done;
+                saveData();
+                renderAll();
+            }
+        }
+
+        function deleteReminder(id) {
+            openConfirmModal('Excluir lembrete?', 'Deseja remover esta anotação?', () => {
+                appData.reminders = appData.reminders.filter(x => x.id !== id);
+                saveData();
+                renderAll();
+                showToast('Lembrete excluído.');
+            });
+        }
+
+        // Inicialização
+        window.onload = function () {
+            loadData();
+            renderAll();
+        };
+    </script>
+</body>
+</html>
